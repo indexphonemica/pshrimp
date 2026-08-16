@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Languages - Index Phonemica</title>
+	<%- include("../partials/head") %>
+</head>
+<body>
+	<%- include("../partials/header") %>
+
+	<h1><%= language.name %> (<%- include('../partials/glottocode', {glottocode: language.glottocode}) %>)</h1>
+	<p>Family: <%= language.family %> (<%= language.genus %>)<br>
+	ISO 639-3: <%- include('../partials/iso6393', {iso6393: language.iso6393}) %></p>
+
+	<table>
+		<thead>
+			<tr>
+				<th>Inventory ID</th>
+				<th>Name</th>
+				<th>Dialect</th>
+				<th>Consonants</th>
+				<th>Vowels</th>
+				<th>Tones</th>
+				<th>Source</th>
+				<th>Bibkey</th>
+		</thead>
+		<tbody>
+			<% doculects.forEach(function (doculect) { %>
+				<tr>
+					<td>
+						<a href="/doculects/<%= doculect.inventory_id %>">
+							<%= doculect.inventory_id %>
+						</a>
+					</td>
+					<td>
+						<%= doculect.name %>
+					</td>
+					<td>
+						<%= doculect.dialect_name %>
+					</td>
+					<td>
+						<%= doculect.consonants %>
+					</td>
+					<td>
+						<%= doculect.vowels %>
+					</td>
+					<td>
+						<%= doculect.tones %>
+					</td>
+					<td>
+						<%- include('../partials/source_short', {doculect: doculect}) %>
+					</td>
+					<td>
+						<%- include('../partials/source_bibkey', {doculect: doculect}) %>
+					</td>
+				</tr>
+			<% }) %>
+		</tbody>
+	</table>
+</body>
+</html>

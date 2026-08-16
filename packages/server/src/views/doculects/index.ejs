@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title>Doculects - Index Phonemica</title>
+	<%- include("../partials/head") %>
+	<script src='https://cdn.jsdelivr.net/npm/sorttable@1.0.2/sorttable.min.js'></script>
+</head>
+<body>
+	<%- include("../partials/header") %>
+	<table class='sortable'>
+		<thead>
+			<tr>
+				<th>Doculect ID</th>
+				<th>Language</th>
+				<th>Dialect</th>
+				<th>Consonants</th>
+				<th>Vowels</th>
+				<th>Tones</th>
+				<th>Source</th>
+				<th>Bibkey</th>
+			</tr>
+		</thead>
+		<tbody>
+			<% doculects.forEach(function (doculect) { %>
+				<tr>
+					<td>
+						<a href="/doculects/<%= doculect.inventory_id %>">
+							<%= doculect.inventory_id %>
+						</a>
+					</td>
+					<td>
+						<a href="/languages/<%= doculect.glottocode %>">
+							<%= doculect.language_name %>
+						</a>
+					</td>
+					<td>
+						<a href="/doculects/<%= doculect.inventory_id %>">
+						   <%= doculect.dialect_name %>
+						</a>
+					</td>
+					<td>
+						<%= doculect.consonants %>
+					</td>
+					<td>
+						<%= doculect.vowels %>
+					</td>
+					<td>
+						<%= doculect.tones %>
+					</td>
+					<td>
+						<%- include('../partials/source_short', {doculect: doculect}) %>
+					</td>
+					<td>
+						<%- include('../partials/source_bibkey', {doculect: doculect}) %>
+					</td>
+				</tr>
+			<% }) %>
+		</tbody>
+	</table>
+</body>
+</html>
