@@ -1,7 +1,7 @@
 from inflection import underscore
 from collections import OrderedDict
 from init_db import init_db
-import csv, psycopg2
+import csv, os, psycopg2
 
 # FIXME
 conn, sql = init_db()
@@ -108,7 +108,8 @@ SEGMENT_FILTER = set([
 
 if __name__ == '__main__':
     # Import segments
-    with open('segments_v02.csv', encoding='utf-8') as f:
+    segments_path = os.path.join(os.path.dirname(__file__), 'segments_v02.csv')
+    with open(segments_path, encoding='utf-8') as f:
         reader = csv.DictReader(f)
         i = 0
         finished_segments = set()

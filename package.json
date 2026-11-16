@@ -11,7 +11,6 @@
     "dev:detached": "docker compose up -d",
     "stop": "docker compose down",
     "build": "docker compose build",
-    "install": "npm install",
     "db:init": "./scripts/import-data.sh",
     "db:shell": "docker compose exec postgres psql -U pshrimp -d indexphonemica",
     "db:reset": "./scripts/reset-db.sh",

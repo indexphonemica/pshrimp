@@ -11,9 +11,11 @@ RUN npm install
 # Copy client source code
 COPY packages/client/src ./src
 COPY packages/client/public ./public
+COPY packages/client/index.html ./
+COPY packages/client/vite.config.js ./
 
 # Expose the client port
 EXPOSE 3000
 
 # Start the development server
-CMD ["npm", "start"]
+CMD ["npm", "run", "dev"]

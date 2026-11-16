@@ -118,7 +118,7 @@ function HelpText(props) {
 
                     <p>A <em>property term</em> searches for languages with specific properties. Property terms are of the form <code>field:value</code>. To limit the search to languages without specific properties, use <code>!field:value</code>. Values are case-insensitive, and properties of languages are taken from <a href="https://glottolog.org">Glottolog</a>. For example, <code>country:australia</code> will return all doculects of languages that Glottolog lists as spoken in Australia. Spaces in the value must be replaced with underscores, as in <code>country:united_states</code>. See below for a full list of properties.</p>
 
-                    <p>An <em>allophone term</em> searches allophonic rules. These use phonemes or feature bundles separated by <code>&gt;</code>. For example, <code>+coronal > -coronal</code> searches for doculects with allophonic rules that transform a coronal phoneme into a non-coronal realization, and <code>/t/ > +tap</code> searches for doculects with allophonic rules transforming the phoneme <code>/t/</code> into a tap.</p>
+                    <p>An <em>allophone term</em> searches allophonic rules. These use phonemes or feature bundles separated by <code>&gt;</code>. For example, <code>+coronal &gt; -coronal</code> searches for doculects with allophonic rules that transform a coronal phoneme into a non-coronal realization, and <code>/t/ &gt; +tap</code> searches for doculects with allophonic rules transforming the phoneme <code>/t/</code> into a tap.</p>
 
                     <p>Search terms may be joined by the logical operators <code>and</code> and <code>or</code>. These are postfix.</p>
 
@@ -135,7 +135,7 @@ function HelpText(props) {
                     <p className='example-text'>Find doculects with /d/ and no /m/:</p>
                     <code className='example'>/d/ no /m/ and</code>
                     <p className='example-text'>Find doculects in Papua New Guinea with t-flapping:</p>
-                    <code className='example'>country:papua_new_guinea /t/ > +tap and</code>
+                    <code className='example'>country:papua_new_guinea /t/ &gt; +tap and</code>
 
                     <h3>List of features</h3>
                     <p>Index Phonemica's feature system is currently derived from <a href="https://phoible.org/">PHOIBLE</a>'s, but the names of the features have been converted from camelCase to snake_case, and 'raisedLarynxEjective' and 'loweredLarynxImplosive' have been renamed to <code>ejective</code> and <code>implosive</code>.</p>

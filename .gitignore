@@ -31,8 +31,8 @@ venv/
 ENV/
 .venv
 
-# Database dumps (optional - uncomment if too large for git)
-# *.dump.sql
+# Database dumps (regenerate with `npm run generate-dump`)
+*.dump.sql
 
 # IDE
 .vscode/
@@ -52,3 +52,9 @@ coverage/
 # Temporary files
 *.tmp
 .cache/
+
+# Nix
+.direnv/
+
+# Claude Code (personal local settings, not shared)
+.claude/settings.local.json

@@ -93,7 +93,7 @@ function HelpText(props) {
 
                     <p>A <em>property term</em> searches for languages with specific properties, and are of the form <code>field:value</code>. To limit the search to languages without specific properties, use <code>!field:value</code>. Values are case-insensitive. For example, <code>country:australia</code> will return all doculects of languages that PHOIBLE lists as spoken in Australia. Spaces in the value must be replaced with underscores, as in <code>country:united_states</code>. See below for a full list of properties.</p>
 
-                    <p>An <em>allophone term</em> searches allophonic rules. Allophone terms consist of a phoneme or feature bundle followed by a <code>&gt;</code> and a phoneme. (Both phonemes must be enclosed in slashes.) For example, <code>/t/ > /ɾ/</code> finds doculects in which /ɾ/ is listed as an allophone of /t/, and <code>+coronal > /ɾ/</code> finds doculects in which /ɾ/ is listed as an allophone of any coronal segment. (Feature bundles can only appear in the left-hand side of an allophone term.)</p>
+                    <p>An <em>allophone term</em> searches allophonic rules. Allophone terms consist of a phoneme or feature bundle followed by a <code>&gt;</code> and a phoneme. (Both phonemes must be enclosed in slashes.) For example, <code>/t/ &gt; /ɾ/</code> finds doculects in which /ɾ/ is listed as an allophone of /t/, and <code>+coronal &gt; /ɾ/</code> finds doculects in which /ɾ/ is listed as an allophone of any coronal segment. (Feature bundles can only appear in the left-hand side of an allophone term.)</p>
 
                     <p>Search terms may be joined by the logical operators <code>and</code> and <code>or</code>. These are postfix.</p>
 
