@@ -2,10 +2,13 @@
   "name": "@pshrimp/server",
   "version": "1.0.0",
   "description": "Backend for Psmith (https://defseg.io/psmith)",
-  "main": "src/app.js",
+  "main": "dist/app.js",
   "scripts": {
-    "start": "node src/app.js",
+    "build": "tsc",
+    "start": "node dist/app.js",
     "dev": "node --watch src/app.js",
+    "dev:ts": "tsc --watch",
+    "typecheck": "tsc --noEmit",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -27,8 +30,10 @@
     "node": ">=24.0.0"
   },
   "devDependencies": {
+    "@types/ejs": "^3.1.5",
     "@types/express": "^5.0.6",
     "@types/node": "^25.3.5",
+    "@types/pg": "^8.11.10",
     "typescript": "^5.9.3"
   }
 }

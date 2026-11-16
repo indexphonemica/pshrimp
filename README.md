@@ -23,7 +23,6 @@ The application uses:
 
 - Docker and Docker Compose
 - Node.js >= 24.0.0 (for local development)
-- Make (optional, but recommended)
 
 ### Setup
 
@@ -42,20 +41,20 @@ The application uses:
 
 3. **Generate the database dump** (first time only)
    ```bash
-   make generate-dump
+   npm run generate-dump
    ```
 
    This runs the Python scripts to create `data/pshrimp.dump.sql`. This step only needs to be done once, or when the source data changes.
 
 4. **Start all services**
    ```bash
-   make dev
+   npm run dev
    # or: docker compose up
    ```
 
 5. **Import the database** (in a new terminal)
    ```bash
-   make import-data
+   npm run db:init
    ```
 
 6. **Access the application**
@@ -68,7 +67,7 @@ The application uses:
 
 ```bash
 # Start all services (attached mode - see logs)
-make dev
+npm run dev
 
 # Start in background
 npm run dev:detached
@@ -80,7 +79,7 @@ docker compose up postgres server
 ### Stopping Services
 
 ```bash
-make stop
+npm run stop
 # or: docker compose down
 ```
 
@@ -94,16 +93,16 @@ Both the server and client support hot reload:
 
 ```bash
 # Import database dump
-make import-data
+npm run db:init
 
 # Access PostgreSQL shell
-make db-shell
+npm run db:shell
 
 # Reset database (drop volumes and reimport)
-make reset
+npm run db:reset
 
 # Regenerate database dump from Python scripts
-make generate-dump
+npm run generate-dump
 ```
 
 ### Viewing Logs
@@ -164,7 +163,7 @@ pshrimp/
 ├── docker compose.yml        # Service orchestration
 ├── .env.example              # Environment variables template
 ├── package.json              # Root workspace configuration
-├── Makefile                  # Convenience commands
+├── scripts/                  # Convenience shell scripts (db import/reset/dump)
 └── README.md                 # This file
 ```
 
@@ -193,13 +192,13 @@ The database contains:
 
 The database import follows this workflow:
 
-1. **One-time setup** (run `make generate-dump`):
+1. **One-time setup** (run `npm run generate-dump`):
    - `init_db.py` creates the schema
    - `build_sql.py` imports doculects and segments
    - `import_features.py` adds feature data
    - `pg_dump` creates `pshrimp.dump.sql`
 
-2. **Regular usage** (run `make import-data`):
+2. **Regular usage** (run `npm run db:init`):
    - Loads the pre-generated dump file into PostgreSQL
    - Much faster than running Python scripts each time
 
@@ -207,7 +206,7 @@ The database import follows this workflow:
 
 The PostgreSQL data is stored in a Docker named volume (`pshrimp-db-data`), so it persists across container restarts. Only reimport the database if:
 - The volume is deleted (`docker compose down -v`)
-- You want to reset to a clean state (`make reset`)
+- You want to reset to a clean state (`npm run db:reset`)
 
 ## Docker Services
 
@@ -247,7 +246,7 @@ docker compose restart postgres
 
 ```bash
 # Generate the dump file first
-make generate-dump
+npm run generate-dump
 ```
 
 ### Port already in use
@@ -263,7 +262,7 @@ Or change client port in `docker compose.yml`.
 
 ```bash
 # Rebuild Docker images
-make build
+npm run build
 
 # Reinstall dependencies
 npm install
@@ -273,10 +272,10 @@ npm install
 
 ```bash
 # Import the database dump
-make import-data
+npm run db:init
 
 # Check database contents
-make db-shell
+npm run db:shell
 # In psql:
 SELECT COUNT(*) FROM segments;
 SELECT COUNT(*) FROM doculects;
@@ -289,23 +288,23 @@ Ensure volume mounts are properly configured in `docker compose.yml` and that yo
 
 ## Available Commands
 
-Run `make help` to see all available commands:
+Run `npm run` (no args) to see all available commands:
 
 ```bash
-make install        # Install dependencies
-make dev            # Start all services
-make stop           # Stop all services
-make build          # Build Docker images
-make import-data    # Import database dump
-make db-shell       # Open PostgreSQL shell
-make reset          # Reset database
-make generate-dump  # Generate database dump from scripts
+npm install          # Install dependencies
+npm run dev           # Start all services
+npm run stop          # Stop all services
+npm run build         # Build Docker images
+npm run db:init       # Import database dump
+npm run db:shell      # Open PostgreSQL shell
+npm run db:reset      # Reset database
+npm run generate-dump # Generate database dump from scripts
 ```
 
 ## Contributing
 
 1. Make changes in the appropriate package directory
-2. Test locally with `make dev`
+2. Test locally with `npm run dev`
 3. Commit changes (database dump is gitignored if too large)
 4. Create pull request
 
@@ -321,7 +320,7 @@ MIT - See LICENSE file for details
 
 ## Note on Database Generation
 
-The `make generate-dump` command requires Glottolog data. The scripts are likely compatible with Glottolog 4.3. To generate the database dump:
+The `npm run generate-dump` command requires Glottolog data. The scripts are likely compatible with Glottolog 4.3. To generate the database dump:
 
 1. Clone Glottolog into the cache volume:
    ```bash

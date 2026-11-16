@@ -12,13 +12,13 @@
     "stop": "docker compose down",
     "build": "docker compose build",
     "install": "npm install",
-    "db:init": "make import-data",
+    "db:init": "./scripts/import-data.sh",
     "db:shell": "docker compose exec postgres psql -U pshrimp -d indexphonemica",
-    "db:reset": "docker compose down -v && docker compose up -d postgres && sleep 5 && make import-data",
+    "db:reset": "./scripts/reset-db.sh",
     "logs": "docker compose logs -f",
     "logs:server": "docker compose logs -f server",
     "logs:client": "docker compose logs -f client",
-    "generate-dump": "make generate-dump"
+    "generate-dump": "./scripts/generate-dump.sh"
   },
   "engines": {
     "node": ">=24.0.0"

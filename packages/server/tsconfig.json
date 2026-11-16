@@ -3,8 +3,11 @@
     "target": "ES2024",
     "module": "commonjs",
     "moduleResolution": "node10",
-    "strict": false,
+    "strict": true,
+    "esModuleInterop": true,
     "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
     "outDir": "./dist",
     "rootDir": "./src"
   },
