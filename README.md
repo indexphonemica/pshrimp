@@ -46,15 +46,17 @@ The application uses:
 
    This runs the Python scripts to create `data/pshrimp.dump.sql`. This step only needs to be done once, or when the source data changes.
 
-4. **Start all services**
+4. **Import the database**
+   ```bash
+   npm run db:init
+   ```
+
+   This starts PostgreSQL (if it isn't already running) and loads the dump into it.
+
+5. **Start all services**
    ```bash
    npm run dev
    # or: docker compose up
-   ```
-
-5. **Import the database** (in a new terminal)
-   ```bash
-   npm run db:init
    ```
 
 6. **Access the application**
@@ -91,8 +93,10 @@ Both the server and client support hot reload:
 
 ### Database Management
 
+Run `npm run help` at any time for a summary of these commands and when to use each.
+
 ```bash
-# Import database dump
+# Import database dump (starts postgres if needed)
 npm run db:init
 
 # Access PostgreSQL shell
@@ -199,6 +203,7 @@ The database import follows this workflow:
    - `pg_dump` creates `pshrimp.dump.sql`
 
 2. **Regular usage** (run `npm run db:init`):
+   - Starts the `postgres` container and waits for it to be ready (no need to run `npm run dev` first)
    - Loads the pre-generated dump file into PostgreSQL
    - Much faster than running Python scripts each time
 

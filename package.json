@@ -17,7 +17,8 @@
     "logs": "docker compose logs -f",
     "logs:server": "docker compose logs -f server",
     "logs:client": "docker compose logs -f client",
-    "generate-dump": "./scripts/generate-dump.sh"
+    "generate-dump": "./scripts/generate-dump.sh",
+    "help": "./scripts/help.sh"
   },
   "engines": {
     "node": ">=24.0.0"
