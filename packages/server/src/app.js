@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const app = express();
 const port = process.env.PORT || 1337;
@@ -35,6 +36,7 @@ if (!!(+process.env.IS_IPHON)) {
 
 // Import web routes
 app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 if (!!(+process.env.IS_IPHON)) app.use('/', web_routes); // PHOIBLE has its own site
 if (!!(+process.env.IS_IPHON)) {
 	app.use('/api', api_routes);

@@ -11,7 +11,7 @@ services:
     volumes:
       - pshrimp-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pshrimp}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pshrimp} -d ${POSTGRES_DB:-indexphonemica}"]
       interval: 10s
       timeout: 5s
       retries: 5
