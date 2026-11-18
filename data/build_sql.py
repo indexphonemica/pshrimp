@@ -29,7 +29,7 @@ schema = '''\
     )
     doculects (                                                  \
         id SERIAL PRIMARY KEY,                                   \
-        inventory_id VARCHAR(255) NOT NULL,                      \
+        inventory_id VARCHAR(255) NOT NULL UNIQUE,               \
         {DOCULECT_NAME_COL} VARCHAR(255) NOT NULL,               \
         glottocode VARCHAR(255) NOT NULL,                        \
         dialect VARCHAR(255),                                    \
