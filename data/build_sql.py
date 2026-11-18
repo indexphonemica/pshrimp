@@ -133,9 +133,15 @@ def init_db():
     conn_string = os.environ.get('DATABASE_URL', "dbname=indexphonemica user=postgres password=postgres")
     conn = psycopg2.connect(conn_string)
     sql = conn.cursor()
-    build_schema = [f'CREATE TABLE IF NOT EXISTS {table}' for table in schema.split('\n')]
-    for t in build_schema:
-        sql.execute(t)
+    table_chunks = schema.split('\n')
+    table_names = [chunk.split()[0] for chunk in table_chunks]
+    # Rebuild from scratch every run - otherwise rerunning this pipeline against
+    # an existing DB (e.g. a retry) silently duplicates every doculect, since
+    # `doculects` has no unique constraint for ON CONFLICT DO NOTHING to catch.
+    for name in reversed(table_names):
+        sql.execute(f'DROP TABLE IF EXISTS {name} CASCADE')
+    for table in table_chunks:
+        sql.execute(f'CREATE TABLE IF NOT EXISTS {table}')
     conn.commit()
     return (conn, sql)
 
