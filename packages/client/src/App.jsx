@@ -52,7 +52,7 @@ class App extends Component {
 
     // If the hash points to a detail panel, we need to hide the help panel,
     // to avoid flashing the help text as the detail query loads.
-    // We do this by displaying hidden fourth TabPanel that contains nothing.
+    // We do this by displaying a hidden fourth TabPanel that contains nothing.
     var tabIndex = 0;
     const hash = getHash();
     if (hash && hash.hasOwnProperty('detail') && hash.detail) {
@@ -140,6 +140,7 @@ class App extends Component {
   }
 
   // We have to do the if (res.error) thing.
+  // ^ TODO what does this mean?
   detail(id) {
     const queryURL = API_URL + 'language/' + id;
     setHash('detail', id);
