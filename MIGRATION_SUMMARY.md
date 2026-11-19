@@ -58,27 +58,24 @@
 ## ⏳ Remaining Tasks
 
 ### Database Setup
-- [ ] Clone Glottolog 4.3 into cache volume
-- [ ] Run Python scripts to generate database
-- [ ] Create `data/pshrimp.dump.sql` file
-- [ ] Import dump into PostgreSQL
-- [ ] Verify database has data
+- [x] Clone Glottolog 4.3 into cache volume
+- [x] Run Python scripts to generate database
+- [x] Create `data/pshrimp.dump.sql` file
+- [x] Import dump into PostgreSQL
+- [x] Verify database has data
 
 ### Testing & Verification
-- [ ] Test server API with data
+- [x] Test server API with data
 - [ ] Test client in browser (http://localhost:3000)
 - [ ] Verify hot reload works
 - [ ] Test full development workflow
 
 ### Optional Enhancements
-- [ ] Add shell.nix for NixOS users (direnv compatibility)
-- [ ] Remove or simplify Makefile (NixOS preference)
-- [ ] Add data dump to git or Git LFS (if small enough)
+- [x] Add shell.nix for NixOS users (direnv compatibility)
+- [x] Remove or simplify Makefile (NixOS preference)
+- [x] Add data dump to git or Git LFS (if small enough)
 - [ ] Update client to fix deprecation warnings
 - [ ] Fix client container stability issue
-
-### Cleanup
-- [ ] Remove old repository directories in `../pshrimp-bak/` (if desired)
 
 ## 📋 Current Status
 
