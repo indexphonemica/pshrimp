@@ -23,8 +23,8 @@
   "homepage": "https://github.com/defseg/pshrimp#readme",
   "dependencies": {
     "ejs": "^3.1.10",
-    "express": "^4.22.1",
-    "pg": "^8.8.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
   "engines": {
     "node": ">=24.0.0"

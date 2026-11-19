@@ -54,4 +54,4 @@ client.connect()
  	.catch(e => console.error('connection error', e.stack))
 
 
-process.on('exit', client.end);
+process.on('exit', () => client.end());

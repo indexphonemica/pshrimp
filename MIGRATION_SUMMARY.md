@@ -77,6 +77,11 @@
 - [ ] Update client to fix deprecation warnings
 - [ ] Fix client container stability issue
 
+### Upgrades
+- [ ] React 19
+- [ ] react-leaflet 5 (requires React 19, might take some work)
+- [ ] Other dependencies (check again post-19)
+
 ## 📋 Current Status
 
 **Working:**
