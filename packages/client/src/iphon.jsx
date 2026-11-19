@@ -55,9 +55,11 @@ function SourcePanel(props) {
 
 function SourceTableHead(props) {
   return (<thead>
-      <th>Name</th>
-      <th>Glottocode</th>
-      <th>Results</th>
+      <tr>
+        <th>Name</th>
+        <th>Glottocode</th>
+        <th>Results</th>
+      </tr>
     </thead>)
 }
 
