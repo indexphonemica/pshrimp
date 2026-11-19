@@ -78,9 +78,9 @@
 - [ ] Fix client container stability issue
 
 ### Upgrades
-- [ ] React 19
-- [ ] react-leaflet 5 (requires React 19, might take some work)
-- [ ] Other dependencies (check again post-19)
+- [x] React 19
+- [x] react-leaflet 5 (requires React 19, might take some work)
+- [x] Other dependencies (bootstrap, leaflet, react-tabs, express, pg)
 
 ## 📋 Current Status
 
