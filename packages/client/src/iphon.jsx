@@ -1,9 +1,10 @@
 import React from 'react';
+import { SERVER_URL } from './config';
 
 function SourceCell(props) {
 	return (
-		<a href={"http://indexphonemica.net/doculects/" + props.language.inventory_id} target="_blank" rel="noopener noreferrer">
-			{props.language.inventory_id}		
+		<a href={SERVER_URL + "/doculects/" + props.language.inventory_id} target="_blank" rel="noopener noreferrer">
+			{props.language.inventory_id}
 		</a>
 	);
 }
@@ -33,7 +34,7 @@ function SourcePanel(props) {
 
   return (		
       <div>	
-      	<h3> { doculect.language_name } <a href={"http://indexphonemica.net/doculects/" + doculect.inventory_id}>({ doculect.inventory_id })</a></h3>	
+      	<h3> { doculect.language_name } <a href={SERVER_URL + "/doculects/" + doculect.inventory_id}>({ doculect.inventory_id })</a></h3>
       	<DialectInfoBox doculect={doculect}/>
         <div className='source-box'>
           <p>		
@@ -96,7 +97,7 @@ function DialectInfoBox(props) {
 function HelpText(props) {
 	return (<div id='help'><h3>About</h3>
 
-                    <p>This is a search tool for the <a href="http://indexphonemica.net">Index Phonemica</a> database.</p>
+                    <p>This is a search tool for the <a href={SERVER_URL}>Index Phonemica</a> database.</p>
 
                     <h3>Searching</h3>
 

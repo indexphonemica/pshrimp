@@ -45,7 +45,7 @@ services:
       dockerfile: packages/client/Dockerfile
     container_name: pshrimp-client
     environment:
-      REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:1337}
+      VITE_SERVER_URL: ${VITE_SERVER_URL:-http://localhost:1337}
     ports:
       - "3000:3000"
     volumes:

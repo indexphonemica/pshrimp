@@ -5,8 +5,9 @@ import { MarkersMap } from './MarkersMap';
 import './App.css';
 
 import { SourceCell, SourcePanel, SourceTableHead, AllophonicRulePanel, HelpText } from './iphon'
+import { SERVER_URL } from './config';
 
-const API_URL = window.location.protocol + '//indexphonemica.net/api/';
+const API_URL = SERVER_URL + '/api/';
 
 function encode(thing) {
   return encodeURIComponent(thing.toString().replace(/\\/g,'\\\\').replace(/&/g,'\\+').replace(/=/g,'\\e'));
