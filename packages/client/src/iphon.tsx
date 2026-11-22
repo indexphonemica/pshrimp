@@ -21,7 +21,7 @@ function SourcePanel(props: { doculect: Doculect }) {
   const authors_arr = doculect.source_author.split(';');
   var authors = ( // yeesh. TODO clean this up?
     (authors_arr.length > 1) ? 		
-      (authors_arr.slice(0, authors_arr.length-1).map(x => x.split(',')[0]).join(', ') 		
+      (authors_arr.slice(0, authors_arr.length-1).map((x: string) => x.split(',')[0]).join(', ')
         + ' & ' 		
         + authors_arr[authors_arr.length-1].split(',')[0])		
       : authors_arr[0])
