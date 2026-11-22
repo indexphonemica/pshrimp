@@ -1,7 +1,6 @@
 import type { QueryNode } from './query';
 import { IS_IPHON } from './env';
-
-const psegmentize = require('./psegmentizer');
+import { psegmentize } from './psegmentizer';
 
 export class SearchError extends Error {}
 
@@ -67,7 +66,7 @@ export async function search(qtree: QueryNode, run_query_fn: RunQueryFn): Promis
 
         // Now generate the tables and add them to the results
         for (let d_id of segments.keys()) {
-            doculects_by_id.get(d_id).phonemes = psegmentize(segments.get(d_id)).flatten();
+            doculects_by_id.get(d_id).phonemes = psegmentize(segments.get(d_id) ?? []).flatten();
         }
     }
 

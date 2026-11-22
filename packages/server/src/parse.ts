@@ -4,6 +4,7 @@ import * as props from './props';
 
 export class ParserError extends Error {}
 
+// TODO think hard about the `pop()!`s
 export function parse(s: string): QueryNode {
 	var tokens = Stream(s.split(' ').filter(x => x !== ''));
 	var query_stack: QueryNode[] = [];
@@ -56,7 +57,7 @@ export function parse(s: string): QueryNode {
 		} else if (is_filter(curr)) {
 			// If we're supposed to exclude marginal/loan phonemes in the last query,
 			// pop it off the query stack and mutate the properties as needed.
-			var last = query_stack.pop() as Query;
+			var last = query_stack.pop()!;
 			if (!(last.kind === 'query')) throw new ParserError(`Filter ${curr} applied to non-query`)
 			var filter_mapping: Record<string, string> = {'-m': 'marginal', '-l': 'loan'};
 			(last as any)['include_' + filter_mapping[tokens.peek() as string]] = false;
@@ -75,7 +76,7 @@ export function parse(s: string): QueryNode {
 			}
 			query_stack.push(new AllophoneQuery(qualificand, null));
 		} else if (is_allophone_divider(curr)) {
-			var last = query_stack.pop() as AllophoneQuery;
+			var last = query_stack.pop()!;
 			if (!(last.kind === 'allophonequery')) {
 				throw new ParserError(`Expected allophone divider in place of ${curr}`);
 			}
@@ -176,10 +177,10 @@ function is_allophone_divider(s: string): boolean {
 // since parse.js shouldn't vary between IPHON and PHOIBLE
 const not_a_phoneme = /[^A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u02FF\u03B0-\u03FF\u1D00-\u1DBF\uA270-\uA2FF\u2C60-\u2C7F\u0300-\u03FF\u207F\u2193]/g;
 const not_a_property = /[^A-Za-z0-9_]/g
-function sanitize_property(s) {
+function sanitize_property(s: any) {
 	return s.replace(not_a_property, '');
 }
-function fix_ipa_lookalikes(s) {
+function fix_ipa_lookalikes(s: string) {
 	// IPHON stores ASCII <g>; PHOIBLE uses the Unicode single-story ɡ.
 	// So we need to check which DB we're running on, to see if we need to replace ASCII <g> or not.
 	// Here we also replace ! | with their corresponding click letters,

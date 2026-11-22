@@ -1,4 +1,5 @@
-const segment_info = require('./psegment_info');
+import { get } from 'node:http';
+import { segment_info } from './psegment_info';
 
 interface RawSegment {
     marginal?: boolean;
@@ -6,10 +7,12 @@ interface RawSegment {
     [key: string]: any;
 }
 
-module.exports = function (segments: RawSegment[]) {
+export function psegmentize(segments: RawSegment[]) {
     var mapped = segments.map(function (x) {
         let info = segment_info(x);
+        // @ts-ignore TODO segment info type
         info.marginal = x.hasOwnProperty('marginal') ? x.marginal : null;
+        // @ts-ignore TODO segment info type
         info.loan     = x.hasOwnProperty('loan')     ? x.loan     : null;
         return info;
     });
@@ -103,176 +106,193 @@ function get_name(x: any) { return x.name };
 
 function build_seg_obj(x: any) { return {'segment': x.phoneme, 'marginal': x.marginal, 'loan': x.loan} };
 
-function PhonemeMatrix(this: any, phonemes: any[], phoneme_klass: string) {
-    var ys = new Set();
-    var xs = new Set();
+// function PhonemeMatrix(this: any, phonemes: any[], phoneme_klass: string) {
 
-    this.phoneme_klass = phoneme_klass; // 'consonant', 'click', or 'vowel'
+class PhonemeMatrix {
+    phoneme_klass: string
+    x_headers: any[]
+    y_headers: any[]
+    _size: number
+    map: Map<any, any>
 
-    for (let p of phonemes) {
-        let [y, x] = this.get_y_x(p);
-        ys.add(y);
-        xs.add(x);
-    }
+    constructor(phonemes: any[], phoneme_klass: string) {
+        var ys = new Set();
+        var xs = new Set();
 
-    var comparem = (a: any, b: any) => a.order - b.order;
-    let xs_sorted = [...xs].sort(comparem).map(get_name);
-    let ys_sorted = [...ys].sort(comparem).map(get_name);
+        this.phoneme_klass = phoneme_klass; // 'consonant', 'click', or 'vowel'
 
-    this.map = new Map();
-    this.y_headers = [];
-    this.x_headers = [];
-    this._size = 0;
+        for (let p of phonemes) {
+            let [y, x] = this.get_y_x(p) ?? [];
+            ys.add(y);
+            xs.add(x);
+        }
 
-    for (let y of ys_sorted) this.y_headers.push(y);
-    for (let x of xs_sorted) this.x_headers.push(x);
+        var comparem = (a: any, b: any) => a.order - b.order;
+        let xs_sorted = [...xs].sort(comparem).map(get_name);
+        let ys_sorted = [...ys].sort(comparem).map(get_name);
 
-    for (let y of ys_sorted) {
-        this.map.set(y, new Map());
-        for (let x of xs_sorted) {
-            this.map.get(y).set(x, []);
+        this.map = new Map();
+        this.y_headers = [];
+        this.x_headers = [];
+        this._size = 0;
+
+        for (let y of ys_sorted) this.y_headers.push(y);
+        for (let x of xs_sorted) this.x_headers.push(x);
+
+        for (let y of ys_sorted) {
+            this.map.set(y, new Map());
+            for (let x of xs_sorted) {
+                this.map.get(y).set(x, []);
+            }
+        }
+
+        for (let p of phonemes) {
+            let foo = this.get_y_x(p)?.map(get_name) ?? [];
+            this.push(foo[0], foo[1], p)
+        }
+
+        if (this.phoneme_klass === 'consonant') {
+            // Compress the chart to avoid unneeded columns.
+            // For now, this will just handle labiodental fricatives and /w/.
+            // Eventually it should be generalized, to handle things like palatal /ʃ/ (Cham, MABA, Koalib, Krongo, Kanga (Kanga))
+            // and dental plosives + alveolar everything else (Manange).
+            // It also can't handle /j/ yet, and should be able to do that.
+            // TODO
+
+            // temp function for this big hairy if statement
+            // later we'll iterate through everything probably
+            let should_merge = (moa: string, poa_from: string, poa_into: string) => {
+                return this.count_x(poa_from) > 0 &&
+                    this.count_x(poa_into) > 0 &&
+                    this.count_x(poa_from) === this.get_size(moa, poa_from) &&
+                    this.get_size(moa, poa_into) === 0;
+            }
+
+            if (should_merge('fricative', 'labiodental', 'labial')) {
+                this.merge_x('labiodental', 'labial');
+            }
+            if (should_merge('resonant', 'rounded velar', 'velar')) {
+                this.merge_x('rounded velar', 'velar');
+            }
         }
     }
 
-    for (let p of phonemes) {
-        let foo = this.get_y_x(p).map(get_name);
-        this.push(foo[0], foo[1], p)
+    get(y: any, x: any) {
+        return this.map.get(y).get(x);
     }
 
-    if (this.phoneme_klass === 'consonant') {
-        // Compress the chart to avoid unneeded columns.
-        // For now, this will just handle labiodental fricatives and /w/.
-        // Eventually it should be generalized, to handle things like palatal /ʃ/ (Cham, MABA, Koalib, Krongo, Kanga (Kanga))
-        // and dental plosives + alveolar everything else (Manange).
-        // It also can't handle /j/ yet, and should be able to do that.
-        // TODO
+    get_size(y: any, x: any) {
+        if (!this.map.has(y)) return 0;
+        if (!this.map.get(y).has(x)) return 0;
+        return this.get(y, x).length;
+    }
 
-        // temp function for this big hairy if statement
-        // later we'll iterate through everything probably
-        let should_merge = (moa: string, poa_from: string, poa_into: string) => {
-            return this.count_x(poa_from) > 0 &&
-                   this.count_x(poa_into) > 0 &&
-                   this.count_x(poa_from) === this.get_size(moa, poa_from) &&
-                   this.get_size(moa, poa_into) === 0;
+    push(y: any, x: any, foo: any) {
+        this.get(y, x).push(foo);
+        this._size += 1;
+    }
+    count_y(y: any) {
+        // Return the number of distinct phonemes in a chart row.
+        if (!this.map.has(y)) return 0;
+        return [...this.map.get(y).entries()].reduce((acc, cur) => acc + cur[1].length, 0)
+    }
+    count_x(x: any) {
+        // Return the number of distinct phonemes in a chart column.
+        if (this.x_headers.indexOf(x) === -1) return 0;
+        return [...this.map.entries()].reduce((acc, cur) => acc + cur[1].get(x).length, 0)
+    }
+    is_not_empty(y: any) {
+        return this._size > 0;
+    }
+    merge_x(from: any, into: any) {
+        // Merge `from` into `into`, and then delete `from`.
+        for (var [y_key, x] of this.map) {
+            x.set(into, x.get(into).concat(x.get(from)));
+            x.delete(from);
         }
-
-        if (should_merge('fricative', 'labiodental', 'labial')) {
-            this.merge_x('labiodental', 'labial');
+        this.x_headers.splice(this.x_headers.indexOf(from));
+    }
+    size() { // Seems easier than tracking a size attr in PhonemeArray. TODO: getter
+        return this._size;
+    }
+    to_json() {
+        var tmp: any[] = [];
+        for (let y of this.map.entries()) {
+            var [y_header, y_contents] = y;
+            var row: any[] = [];
+            for (let x of y_contents.entries()) {
+                var [x_header, x_contents] = x;
+                row.push(x_contents.sort(this.order.bind(this)).map(build_seg_obj));
+            }
+            tmp.push(row);
         }
-        if (should_merge('resonant', 'rounded velar', 'velar')) {
-            this.merge_x('rounded velar', 'velar');
-        }
-    }
-}
-PhonemeMatrix.prototype.get = function (y: any, x: any) {
-    return this.map.get(y).get(x);
-}
-PhonemeMatrix.prototype.get_size = function (y: any, x: any) {
-    if (!this.map.has(y)) return 0;
-    if (!this.map.get(y).has(x)) return 0;
-    return this.get(y, x).length;
-}
-PhonemeMatrix.prototype.push = function (y: any, x: any, foo: any) {
-    this.get(y, x).push(foo);
-    this._size += 1;
-}
-PhonemeMatrix.prototype.count_y = function (y: any) {
-    // Return the number of distinct phonemes in a chart row.
-    if (!this.map.has(y)) return 0;
-    return [...this.map.get(y).entries()].reduce((acc, cur) => acc + cur[1].length, 0)
-}
-PhonemeMatrix.prototype.count_x = function (x: any) {
-    // Return the number of distinct phonemes in a chart column.
-    if (this.x_headers.indexOf(x) === -1) return 0;
-    return [...this.map.entries()].reduce((acc, cur) => acc + cur[1].get(x).length, 0)
-}
-PhonemeMatrix.prototype.is_not_empty = function (y: any) {
-    return this._size > 0;
-}
-PhonemeMatrix.prototype.merge_x = function (from: any, into: any) {
-    // Merge `from` into `into`, and then delete `from`.
-    for (var [y_key, x] of this.map) {
-        x.set(into, x.get(into).concat(x.get(from)));
-        x.delete(from);
-    }
-    this.x_headers.splice(this.x_headers.indexOf(from));
-}
-PhonemeMatrix.prototype.size = function () { // Seems easier than tracking a size attr in PhonemeArray
-    return this._size;
-}
-PhonemeMatrix.prototype.to_json = function () {
-    var tmp: any[] = [];
-    for (let y of this.map.entries()) {
-        var [y_header, y_contents] = y;
-        var row: any[] = [];
-        for (let x of y_contents.entries()) {
-            var [x_header, x_contents] = x;
-            row.push(x_contents.sort(this.order.bind(this)).map(build_seg_obj));
-        }
-        tmp.push(row);
-    }
-    return {
-        'size': this._size
-    ,   'contents': tmp
-    }
-}
-PhonemeMatrix.prototype.get_y_x = function (p: any) {
-    // Get whatever features are used for the y and x axes on this grid.
-    if (this.phoneme_klass === 'consonant' || this.phoneme_klass === 'click') return [p.manner, p.place];
-    if (this.phoneme_klass === 'vowel') return [p.height, p.frontness];
-}
-PhonemeMatrix.prototype.order = function (a: any, b: any) {
-    if (this.phoneme_klass === 'consonant' || this.phoneme_klass === 'click') {
-        return order_segments(a, b, [
-                'voicing'
-            ,   'pharyngeal_configuration'
-            ,   'airstream_mechanism'
-            ,   'duration'
-            ,   'strength'
-            ]);
-    }
-    if (this.phoneme_klass === 'vowel') {
-        return order_segments(a, b, [
-                'roundness'
-            ,   'nasality'
-            ,   'length'
-            ]); // TODO
-    }
-}
-PhonemeMatrix.prototype.flatten = function () {
-    var tmp: any[] = [];
-    var map_entries = Array.from(this.map.entries());
-
-    // This way we get 'a e o i u' instead of 'i u e o a'.
-    if (this.phoneme_klass === 'vowel' || this.phoneme_klass === 'diphthong') {
-        map_entries = map_entries.reverse();
-    }
-
-    for (let y of map_entries) {
-        var [y_header, y_contents] = y;
-
-        for (let x of y_contents as any) {
-            var [x_header, x_contents] = x;
-
-            tmp = tmp.concat(x_contents.sort(this.order.bind(this)).map(build_seg_obj));
+        return {
+            'size': this._size
+        ,   'contents': tmp
         }
     }
+    get_y_x(p: any) {
+        // Get whatever features are used for the y and x axes on this grid.
+        if (this.phoneme_klass === 'consonant' || this.phoneme_klass === 'click') return [p.manner, p.place];
+        if (this.phoneme_klass === 'vowel') return [p.height, p.frontness];
+    }
+    order(a: any, b: any) {
+        if (this.phoneme_klass === 'consonant' || this.phoneme_klass === 'click') {
+            return order_segments(a, b, [
+                    'voicing'
+                ,   'pharyngeal_configuration'
+                ,   'airstream_mechanism'
+                ,   'duration'
+                ,   'strength'
+                ]);
+        }
+        if (this.phoneme_klass === 'vowel') {
+            return order_segments(a, b, [
+                    'roundness'
+                ,   'nasality'
+                ,   'length'
+                ]); // TODO
+        }
+    }
+    flatten() {
+        var tmp: any[] = [];
+        var map_entries = Array.from(this.map.entries());
 
-    return tmp;
+        // This way we get 'a e o i u' instead of 'i u e o a'.
+        if (this.phoneme_klass === 'vowel' || this.phoneme_klass === 'diphthong') {
+            map_entries = map_entries.reverse();
+        }
+
+        for (let y of map_entries) {
+            var [y_header, y_contents] = y;
+
+            for (let x of y_contents as any) {
+                var [x_header, x_contents] = x;
+
+                tmp = tmp.concat(x_contents.sort(this.order.bind(this)).map(build_seg_obj));
+            }
+        }
+
+        return tmp;
+    }
 }
 
 // We want tones to also have a to_html, so we'll make a one-dimensional array too.
-function PhonemeArray (this: any, phonemes: any[]) {
-    this.phonemes = phonemes;
-}
-PhonemeArray.prototype.to_json = function () {
-    return {'size': this.phonemes.length, 'contents': this.flatten()}
-}
-PhonemeArray.prototype.size = function () {
-    return this.phonemes.length;
-}
-PhonemeArray.prototype.flatten = function () {
-    return this.phonemes.sort((a: any, b: any) => lexicographic_order(a.phoneme, b.phoneme)).map(build_seg_obj);
+class PhonemeArray {
+    phonemes: any[]
+
+    constructor(phonemes: any[]) {
+        this.phonemes = phonemes
+    }
+    to_json() {
+        return {'size': this.phonemes.length, 'contents': this.flatten()}
+    }
+    size() {
+        return this.phonemes.length;
+    }
+    flatten() {
+        return this.phonemes.sort((a: any, b: any) => lexicographic_order(a.phoneme, b.phoneme)).map(build_seg_obj);
+    }
 }
 
 function order_segments(a: any, b: any, feature_order: string[]): number {

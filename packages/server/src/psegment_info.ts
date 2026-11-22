@@ -1,8 +1,6 @@
 // @ts-nocheck
-// Left untyped deliberately: ~1/3 of this file's lines are literal IPA Unicode data
-// (ERRATA tables, click-character strings, etc.), and hand-adding types here risks
-// mistyping characters that are easy to get subtly wrong by eye. Flagged for manual typing.
-const features = require('./psegmentizer_features');
+// Left untyped deliberately: Claude has trouble here. TODO
+import features from './psegmentizer_features';
 
 // -------------------------
 // -- Segment information --
@@ -10,7 +8,7 @@ const features = require('./psegmentizer_features');
 
 const SYLLABIC_CONSONANTS = new Set(['ɹ̩', 'ʋ̩', 'ɹ̪̰̩', 'ɹ̪̩'])
 
-module.exports = function segment_info(segment) {
+export function segment_info(segment) {
     // vowels
     if (segment.syllabic !== '-' && segment.consonantal === '-') {
         // diphthongs

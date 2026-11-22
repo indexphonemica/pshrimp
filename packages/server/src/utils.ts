@@ -2,8 +2,8 @@ import type { Request, Response, NextFunction } from 'express';
 import type { Client } from 'pg';
 import { IS_IPHON } from './env';
 
-const psegmentize = require('./psegmentizer');
-const psherlock   = require('./search');
+import { psegmentize } from './psegmentizer';
+import * as psherlock from './search';
 
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
 
@@ -48,7 +48,7 @@ function build_indices(results: any): Record<string, number> {
 
 // The returned shape is a merge of SegmentInventory#to_json() and a DB language-info row,
 // plus an 'allophonic_rules' key, so it's left loosely typed rather than modeled exactly.
-module.exports.get_doculect = async function (client: Client, doculect_id: string): Promise<Record<string, any>> {
+export const get_doculect = async function (client: Client, doculect_id: string): Promise<Record<string, any>> {
     let segments, language_data, allophone_data;
     try {
         segments = await client.query(psherlock.inventory_sql, [doculect_id]);
@@ -59,12 +59,15 @@ module.exports.get_doculect = async function (client: Client, doculect_id: strin
     }
 
 
+    // @ts-ignore
     if (segments.rows != false && language_data.rows != false) { // TODO why?
         let segcharts = psegmentize(segments.rows).to_json();
         let res = Object.assign(segcharts, language_data.rows[0]);
         if (IS_IPHON) {
+            // @ts-ignore
             res['allophonic_rules'] = process_allophones(allophone_data.rows);
         } else {
+            // @ts-ignore
             res['allophonic_rules'] = process_allophones_phoible(allophone_data.rows);
         }
         return res;
