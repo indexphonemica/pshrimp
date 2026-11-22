@@ -1,17 +1,22 @@
-// Used as a namespace object (features.place, features.manner, etc.), not as a real array -
-// typed as `any` rather than modeling each of its ~14 categories, since every consumer already
-// indexes into it dynamically (features[form]) rather than doing anything array-like with it.
-// ^ TODO fix this, the whole thing is const
-var features: any = [];
+export interface FeatureMeta {
+    name: string;
+    order: number;
+    string?: string;
+}
+
+export interface FeatureEntry {
+    meta: FeatureMeta;
+    features?: Record<string, string | null>[];
+}
 
 // Note 'lateralis' instead of 'lateral' - 'lateral' is reserved in Postgres.
 
-features.unknown = {
-    name: 'undefined', // eh, why not
+const unknown_feature: FeatureMeta = {
+    name: 'undefined',
     order: 99999
 }
 
-features.place = [
+const place: FeatureEntry[] = [
     {
         meta: {
             name: 'labial',
@@ -587,9 +592,9 @@ features.place = [
             'round': 'mu' // But we need a fake one.
         }]
     }
-],
+];
 
-features.pharyngeal_configuration = [
+const pharyngeal_configuration: FeatureEntry[] = [
     {
         meta: {
             name: 'plain',
@@ -620,7 +625,7 @@ features.pharyngeal_configuration = [
     }
 ];
 // checked comments against 2.0 down to here
-features.manner = [
+const manner: FeatureEntry[] = [
     { // need to move this up here for dl
         meta: {
             name: 'lateral affricate',
@@ -1056,7 +1061,7 @@ features.manner = [
     }
 ];
 
-features.voicing = [
+const voicing: FeatureEntry[] = [
     {
         meta: {
             name: 'breathy-voiced',
@@ -1095,7 +1100,7 @@ features.voicing = [
     }
 ];
 
-features.airstream_mechanism = [
+const airstream_mechanism: FeatureEntry[] = [
     {
         meta: {
             name: 'ejective',
@@ -1138,9 +1143,9 @@ features.airstream_mechanism = [
         ,   'constricted_glottis': '-'
         }]
     }
-]
+];
 
-features.duration = [
+const duration: FeatureEntry[] = [
     {
         meta: {
             name: 'normal',
@@ -1176,7 +1181,7 @@ features.duration = [
     }
 ];
 
-features.strength = [
+const strength: FeatureEntry[] = [
     {
         meta: {
             name: 'normal',
@@ -1194,7 +1199,7 @@ features.strength = [
             'fortis': '+'
         }]
     }
-]
+];
 
 // ------------
 // -- Clicks --
@@ -1202,7 +1207,7 @@ features.strength = [
 
 // This doesn't use features - PHOIBLE's featural decomposition of clicks is Not Good.
 // So it's all string processing. Check psegmentizer.js.
-features.click_precomponent = [
+const click_precomponent: FeatureEntry[] = [
     {
         meta: {
             name: 'unvoiced'
@@ -1293,7 +1298,7 @@ features.click_precomponent = [
 // These were all automatically generated.
 // The diacritic   (COMBINING X BELOW), which marks frication, has been removed.
 // No PHOIBLE doculect contrasts fricated and non-fricated clicks at the same POA.
-features.click_efflux = [ 
+const click_efflux: FeatureEntry[] = [
     {
         meta: {
             name: ''
@@ -1475,13 +1480,13 @@ features.click_efflux = [
         ,   string: "ʰʼ"
         }, features: []
     }
-]
+];
 
 // ------------
 // -- Vowels --
 // ------------
 
-features.height = [
+const height: FeatureEntry[] = [
     {
         meta: {name: 'super-high', order: 0}, features: [{
             'high':            '+'
@@ -1535,9 +1540,9 @@ features.height = [
         ,   'low':   null
         }]
     }
-]
+];
 
-features.frontness = [
+const frontness: FeatureEntry[] = [
     {
         meta: {name: 'front', order: 0}, features: [{
             'front': '+'
@@ -1560,9 +1565,9 @@ features.frontness = [
         ,   'back':  '+'
         }]
     }
-]
+];
 
-features.roundness = [
+const roundness: FeatureEntry[] = [
     {
         meta: {name: 'unrounded', order: 0}, features: [{
             'labial': '-'
@@ -1576,14 +1581,21 @@ features.roundness = [
         ,   'round':  null 
         }]
     }
-]
+];
 
-features.nasality = [
+const nasality: FeatureEntry[] = [
     {
         meta: {name: 'oral', order: 0}, features: [{ 'nasal': '-' }]
     }, {
         meta: {name: 'nasal', order: 1}, features: [{ 'nasal': '+' }]
     }
-]
+];
 
-export { features }
+const features = {
+    place, pharyngeal_configuration, manner, voicing, airstream_mechanism, duration, strength,
+    click_precomponent, click_efflux, height, frontness, roundness, nasality
+};
+
+export type FeatureForm = keyof typeof features;
+
+export { features, unknown_feature };

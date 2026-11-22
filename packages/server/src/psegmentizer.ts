@@ -1,11 +1,5 @@
-import { get } from 'node:http';
 import { segment_info } from './psegment_info';
-
-interface RawSegment {
-    marginal?: boolean;
-    loan?: boolean;
-    [key: string]: any;
-}
+import type { RawSegment } from './psegment_types'
 
 export function psegmentize(segments: RawSegment[]) {
     var mapped = segments.map(function (x) {
