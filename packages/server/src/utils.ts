@@ -8,7 +8,7 @@ import * as psherlock from './search';
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
 
 // https://thecodebarbarian.com/80-20-guide-to-express-error-handling
-module.exports.wrapAsync = function wrapAsync (fn: AsyncHandler) {
+export const wrapAsync = function wrapAsync (fn: AsyncHandler) {
   return function(req: Request, res: Response, next: NextFunction) {
     fn(req, res, next).catch(next);
   };
@@ -17,7 +17,7 @@ module.exports.wrapAsync = function wrapAsync (fn: AsyncHandler) {
 // Neither of these is called anywhere else in the codebase. Typed loosely (not as pg's
 // QueryResult) because they read `.values`/`.columns`, which a real pg QueryResult
 // doesn't have (it has `.rows`/`.fields`) - see the note left for the user about this.
-module.exports.indexify = function indexify (results: any) {
+export const indexify = function indexify (results: any) {
     var values = results.values;
     var indices = build_indices(results);
     var new_results: Record<string, any>[] = [];
@@ -31,15 +31,12 @@ module.exports.indexify = function indexify (results: any) {
     return new_results;
 }
 
-module.exports.build_indices = function build_indices (results: any): Record<string, number> {
+export const build_indices = function build_indices (results: any): Record<string, number> {
     var indices: Record<string, number> = {};
     for (let i = 0; i < results.columns.length; i++) {
         indices[results.columns[i]] = i;
     }
     return indices;
-}
-function build_indices(results: any): Record<string, number> {
-    return module.exports.build_indices(results);
 }
 
 // --------------------------------
@@ -89,7 +86,7 @@ export const get_doculect = async function (client: Client, doculect_id: string)
 // TODO: Absolutely incomprehensible. Rewrite.
 // See https://github.com/indexphonemica/data/issues/14
 // When that's done, some of this can be simplified.
-function process_allophones(rows: any[]) {
+function process_allophones_iphon(rows: any[]) {
     // Build an ordering of all phonemes that appear in allophonic rules
     var unique_segments: Record<string, any> = {};
 
@@ -183,4 +180,4 @@ function process_allophones_phoible(rows: any[]) {
     return unique_rules;
 }
 
-module.exports.process_allophones = IS_IPHON ? process_allophones : process_allophones_phoible;
+export const process_allophones = IS_IPHON ? process_allophones_iphon : process_allophones_phoible;

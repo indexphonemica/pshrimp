@@ -2,12 +2,13 @@
 
 import type { Request, Response } from 'express';
 
-const express = require('express'), router = express.Router();
+import express from 'express';
 
-const client = require('./db_client');
-const utils = require('./utils'), wrapAsync = utils.wrapAsync;
+export const router = express.Router();
 
-const logging = require('./logging');
+import { get_doculect, wrapAsync } from './utils'
+import { client } from './db_client'
+import * as logging from './logging'
 
 // TODO: we should probably have an API for this stuff too
 // TODO: get helper funcs for routes to stuff so we don't have to hardcode the paths
@@ -224,7 +225,7 @@ router.get('/doculects/:glottocode', wrapAsync(async function (req: Request, res
 	logging.log_request("/doculects/:glottocode", req);
 	let doculect;
 	try {
-		doculect = await utils.get_doculect(client, req.params.glottocode);
+		doculect = await get_doculect(client, req.params.glottocode as string);
 	} catch (err: any) {
 		if (err.message === 'No such language') { // TODO: this is bad
 			res.status(404).render('404');
@@ -299,5 +300,3 @@ router.get('/segments/:segment', wrapAsync(async function (req: Request, res: Re
 		segment_props: segment_props
 	});
 }));
-
-module.exports = router;

@@ -1,15 +1,15 @@
 import type { Request, Response, NextFunction } from 'express';
 import { IS_IPHON } from './env';
 
-const path = require('path');
-const express = require('express');
+import path from 'path';
+import express from 'express';
 const app = express();
 const port = process.env.PORT || 1337;
 
-const client = require('./db_client');
+import { client } from './db_client';
 
-const web_routes = require('./web_routes');
-const api_routes = require('./api_routes');
+import { router as web_router } from './web_routes'
+import { router as api_router } from './api_routes'
 
 // helpers
 app.locals.format_author_list = function (author_list_str: string): string {
@@ -40,11 +40,11 @@ if (IS_IPHON) {
 // Import web routes
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-if (IS_IPHON) app.use('/', web_routes); // PHOIBLE has its own site
+if (IS_IPHON) app.use('/', web_router); // PHOIBLE has its own site
 if (IS_IPHON) {
-	app.use('/api', api_routes);
+	app.use('/api', api_router);
 } else {
-	app.use('/', api_routes);
+	app.use('/', api_router);
 }
 
 // 404

@@ -1,20 +1,19 @@
 import type { Request, Response, NextFunction } from 'express';
 
-const client = require('./db_client');
+import { client } from './db_client';
+import * as psentence from './parse';
+import * as psherlock from './search';
 
-const psentence = require('./parse');
-const psherlock = require('./search');
+import { get_doculect, wrapAsync } from './utils'
 
-const utils = require('./utils');
-const wrapAsync = utils.wrapAsync;
+import * as logging from './logging';
 
-const logging = require('./logging');
+import express from 'express';
 
-const express = require('express'), router = express.Router();
+export const router = express.Router();
 
 router.get('/query/:query', wrapAsync(async function (req: Request, res: Response) {
 	// :query is a single named segment, never a wildcard, so it's always a string
-	// (Express's types allow string[] generically to account for wildcard route params)
 	const query_text = decode(req.params.query as string).replace(/lateral/g, 'lateralis'); // Postgres reserved keyword workaround
 
 	logging.log_request("/query/:query", req);
@@ -41,7 +40,7 @@ router.get('/language/:language', wrapAsync(async function (req: Request, res: R
 
 	let doculect;
 	try {
-		doculect = await utils.get_doculect(client, req.params.language);
+		doculect = await get_doculect(client, req.params.language as string);
 	} catch (err: any) {
 		res.status(500).send({"error": err.toString()});
 		console.error(err);
@@ -60,5 +59,3 @@ router.use(function (req: Request, res: Response, _next: NextFunction) {
 function decode(thing: string): string {
 	return decodeURIComponent(thing.replace(/\\e/g,'=').replace(/\\\+/g,'&').replace(/\\\\/g,'\\'));
 }
-
-module.exports = router;

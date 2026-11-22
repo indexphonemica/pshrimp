@@ -26,6 +26,5 @@ if (process.env.DATABASE_URL) {
 	}
 }
 
-const client = new Client(client_props);
+export const client = new Client(client_props);
 
-module.exports = client;
