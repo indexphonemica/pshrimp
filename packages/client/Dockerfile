@@ -13,6 +13,10 @@ COPY packages/client/src ./src
 COPY packages/client/public ./public
 COPY packages/client/index.html ./
 COPY packages/client/vite.config.js ./
+COPY packages/client/tsconfig.json ./
+
+# Fail the build if typechecking fails
+RUN npm run typecheck
 
 # Expose the client port
 EXPOSE 3000

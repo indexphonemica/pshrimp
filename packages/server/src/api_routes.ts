@@ -13,7 +13,9 @@ const logging = require('./logging');
 const express = require('express'), router = express.Router();
 
 router.get('/query/:query', wrapAsync(async function (req: Request, res: Response) {
-	const query_text = decode(req.params.query).replace(/lateral/g, 'lateralis'); // Postgres reserved keyword workaround
+	// :query is a single named segment, never a wildcard, so it's always a string
+	// (Express's types allow string[] generically to account for wildcard route params)
+	const query_text = decode(req.params.query as string).replace(/lateral/g, 'lateralis'); // Postgres reserved keyword workaround
 
 	logging.log_request("/query/:query", req);
 

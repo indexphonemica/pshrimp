@@ -13,6 +13,9 @@ COPY packages/server/src ./src
 COPY packages/server/tests ./tests
 COPY packages/server/tsconfig.json ./tsconfig.json
 
+# Fail the build if typechecking fails
+RUN npm run typecheck
+
 # Expose the server port
 EXPOSE 1337
 
