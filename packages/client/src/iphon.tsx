@@ -1,7 +1,10 @@
 import React from 'react';
 import { SERVER_URL } from './config';
 
-function SourceCell(props) {
+// Loosely typed - comes straight from the API's dynamically-shaped doculect rows.
+type Doculect = Record<string, any>;
+
+function SourceCell(props: { language: Doculect }) {
 	return (
 		<a href={SERVER_URL + "/doculects/" + props.language.inventory_id} target="_blank" rel="noopener noreferrer">
 			{props.language.inventory_id}
@@ -9,7 +12,7 @@ function SourceCell(props) {
 	);
 }
 
-function SourcePanel(props) {		
+function SourcePanel(props: { doculect: Doculect }) {
   // Note 'doculect' here - this is correct; the rest of the code is lacking zhengming (TODO)		
   const doculect = props.doculect;		
   // Format author list		
@@ -33,27 +36,27 @@ function SourcePanel(props) {
   const source_bibkey_url = `https://glottolog.org/resource/reference/id/${ doculect.source_bibkey }`		
 
   return (		
-      <div>	
-      	<h3> { doculect.language_name } <a href={SERVER_URL + "/doculects/" + doculect.inventory_id}>({ doculect.inventory_id })</a></h3>
-      	<DialectInfoBox doculect={doculect}/>
-        <div className='source-box'>
-          <p>		
-            { source_string }		
-          </p>		
-          <p>		
-            <a href={source_bibkey_url}>		
-              {doculect.source_bibkey}		
-            </a>		
-            <a href={doculect.source_url}>		
-              { doculect.source_url ? '🔗' : '' }		
-            </a>		
-          </p>	
-        </div>	
-      </div>		
+    <div>	
+      <h3> { doculect.language_name } <a href={SERVER_URL + "/doculects/" + doculect.inventory_id}>({ doculect.inventory_id })</a></h3>
+      <DialectInfoBox doculect={doculect}/>
+      <div className='source-box'>
+        <p>		
+          { source_string }		
+        </p>		
+        <p>		
+          <a href={source_bibkey_url}>		
+            {doculect.source_bibkey}		
+          </a>		
+          <a href={doculect.source_url}>		
+            { doculect.source_url ? '🔗' : '' }		
+          </a>		
+        </p>	
+      </div>	
+    </div>		
   )		
 }
 
-function SourceTableHead(props) {
+function SourceTableHead(_props: {}) {
   return (<thead>
       <tr>
         <th>Name</th>
@@ -63,21 +66,28 @@ function SourceTableHead(props) {
     </thead>)
 }
 
-function AllophonicRulePanel(props) {
+interface AllophonicRuleData {
+  phonemes: string[];
+  variation?: boolean;
+  realization: string;
+  environment?: string;
+}
+
+function AllophonicRulePanel(props: { rules: AllophonicRuleData[] }) {
   const rules = props.rules;
 
   return (<div><h4>Allophonic rules</h4>
-    {rules.map(rule => <AllophonicRule key={ruleToString(rule)} rule={rule}/>)}
+    {rules.map(rule => <AllophonicRuleRow key={ruleToString(rule)} rule={rule}/>)}
   </div>)
 }
-function AllophonicRule(props) {
+function AllophonicRuleRow(props: { rule: AllophonicRuleData }) {
   const rule = props.rule;
   return (<div>
     {ruleToString(rule)}
   </div>);
 }
 
-function ruleToString(rule) {
+function ruleToString(rule: AllophonicRuleData): string {
   const phonemes    = rule.phonemes.join('·');
   const arrow       = rule.variation ? '>~' : '>';
   const realization = rule.realization;
@@ -85,7 +95,7 @@ function ruleToString(rule) {
   return `${phonemes} ${arrow} ${realization} / ${environment}`;
 }
 
-function DialectInfoBox(props) {
+function DialectInfoBox(props: { doculect: Doculect }) {
 	const dialect_link = `https://glottolog.org/resource/languoid/id/${ props.doculect.dialect }`
 	if (props.doculect.dialect) {
 		return (<p className='dialect-info'>Dialect: <a href={dialect_link}>{ props.doculect.dialect_name }</a></p>)
@@ -96,7 +106,7 @@ function DialectInfoBox(props) {
 	}
 }
 
-function HelpText(props) {
+function HelpText(_props: {}) {
 	return (<div id='help'><h3>About</h3>
 
                     <p>This is a search tool for the <a href={SERVER_URL}>Index Phonemica</a> database.</p>

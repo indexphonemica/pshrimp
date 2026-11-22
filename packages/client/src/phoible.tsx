@@ -1,6 +1,9 @@
 import React from 'react';
 
-function SourceCell(props) {
+// Loosely typed - comes straight from the API's dynamically-shaped doculect rows.
+type Doculect = Record<string, any>;
+
+function SourceCell(props: { language: Doculect }) {
   return (
     <a href={"http://phoible.org/inventories/view/" + props.language.inventory_id}>
       {props.language.source.toUpperCase()}
@@ -8,7 +11,7 @@ function SourceCell(props) {
   );
 }
 
-function SourceTableHead(props) {
+function SourceTableHead(_props: {}) {
   return (
     <thead>
       <tr>
@@ -20,7 +23,7 @@ function SourceTableHead(props) {
   )
 }
 
-function SourcePanel(props) {
+function SourcePanel(props: { doculect: Doculect }) {
   const doculect = props.doculect;
   return (
     <div>
@@ -38,7 +41,9 @@ function SourcePanel(props) {
   );
 }
 
-function AllophonicRulePanel(props) {
+type AllophonicRuleData = [string, string[]];
+
+function AllophonicRulePanel(props: { rules: AllophonicRuleData[] }) {
   const rules = props.rules;
 
   if (rules.length === 0) return (<div></div>);
@@ -53,12 +58,12 @@ function AllophonicRulePanel(props) {
         </tr>
       </thead>
       <tbody>
-        { rules.map(rule => <AllophonicRule key={JSON.stringify(rule)} rule={rule} />) }
+        { rules.map(rule => <AllophonicRuleRow key={JSON.stringify(rule)} rule={rule} />) }
       </tbody>
     </table>
   </div>)
 }
-function AllophonicRule(props) {
+function AllophonicRuleRow(props: { rule: AllophonicRuleData }) {
   const phoneme = props.rule[0];
   const allophones = props.rule[1];
 
@@ -70,7 +75,7 @@ function AllophonicRule(props) {
   )
 }
 
-function HelpText(props) {
+function HelpText(_props: {}) {
   return (<div id='help'><h3>About</h3>
 
                     <p>This is an unofficial search tool for <a href="https://phoible.org/">PHOIBLE</a>.</p>

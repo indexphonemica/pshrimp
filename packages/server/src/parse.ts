@@ -1,28 +1,29 @@
-const query = require('./query');
-const props = require('./props');
+import { IS_IPHON } from './env';
+import { Query, QueryTree, PropertyQuery, AllophoneQuery, type QueryNode } from './query';
+import * as props from './props';
 
-ParserError = class ParserError extends Error {}
+export class ParserError extends Error {}
 
-exports.parse = function parse(s) {
+export function parse(s: string): QueryNode {
 	var tokens = Stream(s.split(' ').filter(x => x !== ''));
-	var query_stack = [];
+	var query_stack: QueryNode[] = [];
 
 	while (!tokens.eof()) {
 		var curr = tokens.peek();
 
 		if (is_qualifier(curr)) {
-			var [gtlt, num] = parse_qualifier(tokens.next());
+			var [gtlt, num] = parse_qualifier(tokens.next() as string);
 			if (is_qualificand(tokens.peek())) {
-				var term = parse_qualificand(tokens.next());
-				query_stack.push(new query.Query(
+				var term = parse_qualificand(tokens.next() as string);
+				query_stack.push(new Query(
 					is_contains(gtlt, num)
 				,	term
 				,	num
 				,   gtlt || '='
 				))
 			} else if (is_phoneme(tokens.peek())) {
-				var phoneme = parse_phoneme(tokens.next());
-				query_stack.push(new query.Query(
+				var phoneme = parse_phoneme(tokens.next() as string);
+				query_stack.push(new Query(
 					num > 0
 				,	phoneme
 				))
@@ -31,22 +32,22 @@ exports.parse = function parse(s) {
 			}
 		} else if (is_phoneme(curr)) {
 			// Look ahead to see if this is an allophone query.
-			var phoneme = parse_phoneme(tokens.next());
+			var phoneme = parse_phoneme(tokens.next() as string);
 
 			if (is_allophone_divider(tokens.peek())) {
 				// I really don't want to have to do subroutines.
 				// So instead, we have a top-level if check for this, and we push half-formed allophone queries
 				// and pop them later.
-				query_stack.push(new query.AllophoneQuery(phoneme, null));
+				query_stack.push(new AllophoneQuery(phoneme, null));
 			} else {
-				query_stack.push(new query.Query(true, phoneme));
+				query_stack.push(new Query(true, phoneme));
 			}
 		} else if (is_conjunction(curr)) {
 			add_conjunction(query_stack, curr);
 			tokens.next();
 		} else if (is_property(tokens.peek())) {
-			var [prop_name, prop_value, contains] = parse_property(tokens.next());
-			query_stack.push(new query.PropertyQuery(
+			var [prop_name, prop_value, contains] = parse_property(tokens.next() as string);
+			query_stack.push(new PropertyQuery(
 				props.column(prop_name)
 			,	prop_value
 			,	props.table(prop_name)
@@ -55,10 +56,10 @@ exports.parse = function parse(s) {
 		} else if (is_filter(curr)) {
 			// If we're supposed to exclude marginal/loan phonemes in the last query,
 			// pop it off the query stack and mutate the properties as needed.
-			var last = query_stack.pop();
+			var last = query_stack.pop() as Query;
 			if (!(last.kind === 'query')) throw new ParserError(`Filter ${curr} applied to non-query`)
-			var filter_mapping = {'-m': 'marginal', '-l': 'loan'};
-			last['include_' + filter_mapping[tokens.peek()]] = false;
+			var filter_mapping: Record<string, string> = {'-m': 'marginal', '-l': 'loan'};
+			(last as any)['include_' + filter_mapping[tokens.peek() as string]] = false;
 			query_stack.push(last);
 			tokens.next();
 		} else if (is_qualificand(curr)) {
@@ -68,13 +69,13 @@ exports.parse = function parse(s) {
 			// at least without complicating the parser much more than I care to.
 			// But allophone expressions really ought to be infix, parser difficulty be damned,
 			// because everyone uses the a > b / _c format anyway.
-			var qualificand = parse_qualificand(tokens.next());
+			var qualificand = parse_qualificand(tokens.next() as string);
 			if (!is_allophone_divider(tokens.peek())) {
 				throw new ParserError(`Expected allophone divider in place of ${tokens.peek()}`);
 			}
-			query_stack.push(new query.AllophoneQuery(qualificand, null));
+			query_stack.push(new AllophoneQuery(qualificand, null));
 		} else if (is_allophone_divider(curr)) {
-			var last = query_stack.pop();
+			var last = query_stack.pop() as AllophoneQuery;
 			if (!(last.kind === 'allophonequery')) {
 				throw new ParserError(`Expected allophone divider in place of ${curr}`);
 			}
@@ -83,13 +84,13 @@ exports.parse = function parse(s) {
 			tokens.next();
 
 			// see if we can make a valid allophone query
-			var right;
+			var right: string | Record<string, string>;
 			curr = tokens.peek();
 
 			if (is_phoneme(curr)) {
 				right = parse_phoneme(curr);
 			} else if (is_qualificand(curr)) {
-				if (!(+process.env.IS_IPHON)) {
+				if (!IS_IPHON) {
 					throw new ParserError(`Right-hand feature bundles in PHOIBLE allophonic rule queries are unsupported (at ${curr})`);
 				}
 				right = parse_qualificand(curr);
@@ -116,11 +117,17 @@ exports.parse = function parse(s) {
 // -- private --
 // -------------
 
-function is_contains(gtlt, num) {
+function is_contains(gtlt: string | null, num: number): boolean {
 	return num > 0 || (num == 0 && gtlt == '>');
 }
 
-function Stream(arr) {
+interface TokenStream {
+	next(): string | undefined;
+	peek(): string;
+	eof(): boolean;
+}
+
+function Stream(arr: string[]): TokenStream {
 	return {
 		next: next
 	,	peek: peek
@@ -137,30 +144,30 @@ function Stream(arr) {
 	}
 }
 
-function is_qualifier(s) {
+function is_qualifier(s: string): boolean {
 	if (s === 'no') return true;
 	if (s === 'any') return true;
 	return s.search(/^[<>]?[0-9]+$/) == 0;
 }
-function is_qualificand(s) {
+function is_qualificand(s: string): boolean {
 	var t = s.replace(/,/g, '');
 	return t.search(/[+-]+[a-z_]+/) == 0;
 }
-function is_property(s) {
+function is_property(s: string): boolean {
 	return s.search(/\:/) > -1;
 }
-function is_phoneme(s) {
+function is_phoneme(s: string): boolean {
 	return s.search(/\/[^\/]+\//) == 0;
 }
-function is_conjunction(s) {
+function is_conjunction(s: string): boolean {
 	if (s === 'and' || s === 'or' || s === '&' || s === '|') return true;
 	return false;
 }
-function is_filter(s) {
+function is_filter(s: string): boolean {
 	if (s === '-m' || s === '-l') return true;
 	return false;
 }
-function is_allophone_divider(s) {
+function is_allophone_divider(s: string): boolean {
 	return s === '>';
 }
 
@@ -186,10 +193,10 @@ function fix_ipa_lookalikes(s) {
 	}
 }
 
-function parse_qualifier(s) {
+function parse_qualifier(s: string): [string | null, number] {
 	if (s === 'no') return [null, 0];
 	if (s === 'any') return ['>', 0];
-	var gtlt = null;
+	var gtlt: string | null = null;
 	if (s[0] == '>' || s[0] == '<') {
 		gtlt = s[0];
 		s = s.slice(1, s.length);
@@ -197,22 +204,22 @@ function parse_qualifier(s) {
 	var num = +s;
 	return [gtlt, num]
 }
-function parse_phoneme(s) {
+function parse_phoneme(s: string): string {
 	return fix_ipa_lookalikes(s.replace(/\//g, '')).replace(not_a_phoneme, '');
 }
-function parse_qualificand(s) {
-	var term = {};
+function parse_qualificand(s: string): Record<string, string> {
+	var term: Record<string, string> = {};
 	var s_split = s.split(';');
 	for (let section_key in s_split) {
 		let section = s_split[section_key];
-		let feature_vals = section.replace(/,/g,'').match(/[+-]+/)[0];
+		let feature_vals = (section.replace(/,/g,'').match(/[+-]+/) as RegExpMatchArray)[0];
 		feature_vals = feature_vals.split('').join(',');
-		let feature = section.match(/[a-z_]+/)[0];
+		let feature = (section.match(/[a-z_]+/) as RegExpMatchArray)[0];
 		term[feature] = feature_vals;
 	}
 	return term;
 }
-function parse_property(s) {
+function parse_property(s: string): [string, string, boolean] {
 	if (s.split(':').length == 2) {
 		var arr = s.split(':');
 		var contains = true;
@@ -226,10 +233,10 @@ function parse_property(s) {
 	}
 }
 
-function add_conjunction(stack, conj) {
-	var r = stack.pop();
-	var l = stack.pop();
-	var relation = {'AND': 'AND', '&': 'AND', 'OR': 'OR', '|': 'OR'}[conj.toUpperCase()];
-	stack.push(new query.QueryTree(l, relation, r));
+function add_conjunction(stack: QueryNode[], conj: string): QueryNode[] {
+	var r = stack.pop() as QueryNode;
+	var l = stack.pop() as QueryNode;
+	var relation = ({'AND': 'AND', '&': 'AND', 'OR': 'OR', '|': 'OR'} as Record<string, string>)[conj.toUpperCase()];
+	stack.push(new QueryTree(l, relation, r));
 	return stack;
 }

@@ -1,3 +1,6 @@
+import type { Request, Response, NextFunction } from 'express';
+import { IS_IPHON } from './env';
+
 const path = require('path');
 const express = require('express');
 const app = express();
@@ -9,7 +12,7 @@ const web_routes = require('./web_routes');
 const api_routes = require('./api_routes');
 
 // helpers
-app.locals.format_author_list = function (author_list_str) {
+app.locals.format_author_list = function (author_list_str: string): string {
 	// split into list of surnames
 	// technically we should et al. on length > 3, but that takes up too much space
 	const author_list_arr = author_list_str.split(';').map(s => s.split(',')[0].trim());
@@ -22,36 +25,36 @@ app.locals.format_author_list = function (author_list_str) {
 	}
 }
 
-app.use(function(_req, res, next) {
+app.use(function(_req: Request, res: Response, next: NextFunction) {
   res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
   next();
 });
 
 // so we don't have to rewrite the views every time
-if (!!(+process.env.IS_IPHON)) {
-	global.IPHON_VERSION = '0.5.1';
-	global.IPHON_VERSION_RELEASE_DATE = '2020-05-30';
+if (IS_IPHON) {
+	(global as any).IPHON_VERSION = '0.5.1';
+	(global as any).IPHON_VERSION_RELEASE_DATE = '2020-05-30';
 }
 
 // Import web routes
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-if (!!(+process.env.IS_IPHON)) app.use('/', web_routes); // PHOIBLE has its own site
-if (!!(+process.env.IS_IPHON)) {
+if (IS_IPHON) app.use('/', web_routes); // PHOIBLE has its own site
+if (IS_IPHON) {
 	app.use('/api', api_routes);
 } else {
 	app.use('/', api_routes);
 }
 
 // 404
-app.use(function (_req, res, _next) {
+app.use(function (_req: Request, res: Response, _next: NextFunction) {
 	res.status(404).render('404');
 })
 
 client.connect()
- 	.then(() => app.listen(port, () => console.log(`The great Pshrimp awaketh on port ${port}! IPHON: ${!!(+process.env.IS_IPHON)}`)))
- 	.catch(e => console.error('connection error', e.stack))
+ 	.then(() => app.listen(port, () => console.log(`The great Pshrimp awaketh on port ${port}! IPHON: ${IS_IPHON}`)))
+ 	.catch((e: any) => console.error('connection error', e.stack))
 
 
 process.on('exit', () => client.end());

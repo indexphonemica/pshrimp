@@ -1,5 +1,5 @@
 /** Store information about the database.
- *    This is a little ugly, but something like it is needed in order to 
+ *    This is a little ugly, but something like it is needed in order to
  *  separate segment information from doculect information when processing
  *  query results.
  *    Ideally it would be possible to just get Postgres to return the names
@@ -10,10 +10,10 @@
  *  later - what's a feature query, what's a property query, etc.
  *  Especially now that property names are spread out across two tables...
  *
- *  See also: props.js
+ *  See also: props.ts
  */
 
-exports.columns = {
+export const columns = {
 	'segments': new Set([
 		'id',
 		'phoneme',

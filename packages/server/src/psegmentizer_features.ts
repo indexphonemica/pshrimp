@@ -1,4 +1,7 @@
-var features = [];
+// Used as a namespace object (features.place, features.manner, etc.), not as a real array -
+// typed as `any` rather than modeling each of its ~14 categories, since every consumer already
+// indexes into it dynamically (features[form]) rather than doing anything array-like with it.
+var features: any = [];
 
 // Note 'lateralis' instead of 'lateral' - 'lateral' is reserved in Postgres.
 

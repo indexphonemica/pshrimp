@@ -1,30 +1,33 @@
 import React, { Component } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import 'react-tabs/style/react-tabs.css';
-import { MarkersMap } from './MarkersMap';
+import { MarkersMap, type MarkerPoint } from './MarkersMap';
 import './App.css';
 
 import { SourceCell, SourcePanel, SourceTableHead, AllophonicRulePanel, HelpText } from './iphon'
 import { SERVER_URL } from './config';
 
+// TODO
+type Doculect = Record<string, any>;
+
 const API_URL = SERVER_URL + '/api/';
 
-function encode(thing) {
-  return encodeURIComponent(thing.toString().replace(/\\/g,'\\\\').replace(/&/g,'\\+').replace(/=/g,'\\e'));
+function encode(thing: unknown): string {
+  return encodeURIComponent(thing!.toString().replace(/\\/g,'\\\\').replace(/&/g,'\\+').replace(/=/g,'\\e'));
 }
-function decode(thing) {
+function decode(thing: string): string {
   return decodeURIComponent(thing.replace(/\\\\/g,'\\').replace(/\\\+/g,'&').replace(/\\e/g,'='));
 }
 
 // URL handling functions from Psmith
-function getHash() { // could cache this but eh
-  var hash = window.location.hash;
+function getHash(): Record<string, string> | null { // could cache this but eh
+  var hash: string | string[] = window.location.hash;
   if (hash === '') return null;
   hash = hash.slice(1, window.location.hash.length); // discard initial #
 
   hash = hash.split('&');
 
-  var res = {};
+  var res: Record<string, string> = {};
   for (let el of hash) {
     let tmp = el.split('=');
     if (tmp.length < 2) continue;
@@ -33,7 +36,7 @@ function getHash() { // could cache this but eh
   return res;
 }
 
-function setHash(k, v) {
+function setHash(k: string, v: string): void {
   var hash = getHash();
 
   if (hash === null) hash = {};
@@ -41,13 +44,24 @@ function setHash(k, v) {
   writeHash(hash);
 }
 
-function writeHash(hash) {
+function writeHash(hash: Record<string, string>): void {
   var res = Object.keys(hash).map(k => `${encode(k)}=${encode(hash[k])}`);
   window.location.hash = res.join('&');
 }
 
-class App extends Component {
-  constructor(props) {
+interface AppState {
+  value: string;
+  searchResults: Doculect[];
+  shouldHaveSearchResults: boolean;
+  searching: boolean;
+  searchError: any;
+  detailResults: Doculect | false;
+  detailError: any;
+  tabIndex: number;
+}
+
+class App extends Component<{}, AppState> {
+  constructor(props: {}) {
     super(props);
 
     // If the hash points to a detail panel, we need to hide the help panel,
@@ -60,10 +74,10 @@ class App extends Component {
     }
 
     this.state = {
-      value: '', 
-      searchResults: [], 
+      value: '',
+      searchResults: [],
       shouldHaveSearchResults: false, // don't display 'no results' on load
-      searchLoading: false, // display a loading dialog while a search is loading
+      searching: false, // display a loading dialog while a search is loading
       searchError: false,
       detailResults: false,
       detailError: false,
@@ -80,11 +94,11 @@ class App extends Component {
     const hash = getHash();
 
     try {
-      if (hash.search) {
-        this.search(hash.search);
+      if (hash!.search) {
+        this.search(hash!.search);
       }
-      if (hash.detail) {
-        this.detail(hash.detail);
+      if (hash!.detail) {
+        this.detail(hash!.detail);
       }
     } catch (e) {
       window.location.hash = '';
@@ -92,18 +106,18 @@ class App extends Component {
     }
   }
 
-  handleChange(event) {
+  handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     this.setState({value: event.target.value});
   }
 
-  handleSearch(event) {
+  handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setHash('search', this.state.value);
 
     this.search(this.state.value);
   }
 
-  fetchJSON(queryURL) {
+  fetchJSON(queryURL: string): Promise<any> {
     return fetch(queryURL, {
       method: "GET"
     }).then(
@@ -117,14 +131,12 @@ class App extends Component {
     });
   }
 
-  search(str) {
+  search(str: string) {
     const queryURL = API_URL + 'query/' + encode(str);
     this.setState({searching: true});
-    this.fetchJSON(queryURL, {
-      method: "GET"
-    }).then(
+    this.fetchJSON(queryURL).then(
       res => this.setState({
-        searchResults: res, 
+        searchResults: res,
         shouldHaveSearchResults: true,
         searchError: false,
         searching: false
@@ -141,7 +153,7 @@ class App extends Component {
 
   // We have to do the if (res.error) thing.
   // ^ TODO what does this mean?
-  detail(id) {
+  detail(id: string) {
     const queryURL = API_URL + 'language/' + id;
     setHash('detail', id);
 
@@ -162,12 +174,12 @@ class App extends Component {
   }
 
   render () {
-    const doculectRowToPopupText = function (row) {
+    const doculectRowToPopupText = function (row: Doculect): string {
       return `${row.language_name} (${row.inventory_id})`;
     }
-    const processMapData = function (searchResults) {
-      var languages = {};
-      searchResults.forEach(function (row) {
+    const processMapData = function (searchResults: Doculect[]): MarkerPoint[] {
+      var languages: Record<string, MarkerPoint> = {};
+      searchResults.forEach(function (row: Doculect) {
         if (languages[row.glottocode] === undefined) {
           languages[row.glottocode] = {
             'position':  [row.latitude || 0, row.longitude || 0]
@@ -191,7 +203,7 @@ class App extends Component {
               <input id="submit" type="submit" value="Search" />
               { this.state.searching ? <SearchingIcon/> : '' }
             </form>
-            
+
             <div id="res">
               <ErrorDialog err={this.state.searchError}/>
               {this.state.shouldHaveSearchResults ? <SearchResults value={this.state.searchResults} detailFn={this.detail}/> : ''}
@@ -210,10 +222,10 @@ class App extends Component {
               </TabPanel>
               <TabPanel>
                 {
-                  this.state.detailError ? 
-                       <ErrorDialog err={this.state.detailError}/> 
+                  this.state.detailError ?
+                       <ErrorDialog err={this.state.detailError}/>
                     : ( this.state.detailResults ?
-                        <DetailPanel language={this.state.detailResults} /> 
+                        <DetailPanel language={this.state.detailResults} />
                         : '' )
                 }
               </TabPanel>
@@ -238,7 +250,7 @@ function SearchingIcon () {
 // -- Components --
 // ----------------
 
-function ErrorDialog(props) {
+function ErrorDialog(props: { err: any }) {
   if (!props.err) return (<div></div>);
   var errTxt = props.err.toString();
 
@@ -252,7 +264,7 @@ function ErrorDialog(props) {
   );
 }
 
-function SearchResults(props) {
+function SearchResults(props: { value: Doculect[] | false; detailFn: (id: string) => void }) {
   if (props.value === false) return (<div>No results</div>);
   return (
     <table>
@@ -264,7 +276,7 @@ function SearchResults(props) {
   );
 }
 
-function SearchResult(props) {
+function SearchResult(props: { language: Doculect; detailFn: (id: string) => void }) {
   return (
     <tr>
       <td>
@@ -273,7 +285,7 @@ function SearchResult(props) {
         </button>
       </td>
       <td className='source-cell'>
-        <SourceCell language={props.language} /> 
+        <SourceCell language={props.language} />
       </td>
       <td>
         {props.language.phonemes ? <Segments segments={props.language.phonemes}/> : ''}
@@ -283,7 +295,7 @@ function SearchResult(props) {
   );
 }
 
-function DetailPanel(props) {
+function DetailPanel(props: { language: Doculect }) {
   const doculect = props.language;
   return (
   <div className='sticky-wrapper-wrapper'>
@@ -300,7 +312,7 @@ function DetailPanel(props) {
         <PhonemeArray name='Tones' inv={ doculect.tones } inv_id={ doculect.id } />
         <div>
           { doculect.notes ? <h4>Notes</h4> : '' }
-          { (doculect.notes || '').split('\n').map(x => (<p key={x}>{x}</p>)) }
+          { (doculect.notes || '').split('\n').map((x: string) => (<p key={x}>{x}</p>)) }
         </div>
         { doculect.allophonic_rules && doculect.allophonic_rules.length > 0 ? <AllophonicRulePanel rules={ doculect.allophonic_rules } /> : '' }
       </div>
@@ -308,7 +320,7 @@ function DetailPanel(props) {
   </div>);
 }
 
-function PhonemeMatrix(props) {
+function PhonemeMatrix(props: { name: string; inv: { size: number; contents: any[][][] }; inv_id: string }) {
   const size = props.inv.size;
   if (size === 0) return (<div></div>);
   const contents = props.inv.contents;
@@ -317,9 +329,9 @@ function PhonemeMatrix(props) {
   return (<div>
     <h4 className='language-segments'>{ props.name } ({ size })</h4>
     <table className='inventory'><tbody>
-      {contents.map((y, i) => 
+      {contents.map((y, i) =>
         <tr key={`${props.inv_id}-${i}`}>
-          {y.map((x, j) => 
+          {y.map((x, j) =>
             <td key={`${props.inv_id}-${i}-${j}}`}>
               <Segments segments={x} />
             </td>)}
@@ -328,7 +340,7 @@ function PhonemeMatrix(props) {
   </div>)
 }
 
-function PhonemeArray(props) {
+function PhonemeArray(props: { name: string; inv: { size: number; contents: any[] }; inv_id: string }) {
   const size = props.inv.size;
   if (size === 0) return (<div></div>);
   const contents = props.inv.contents;
@@ -339,11 +351,11 @@ function PhonemeArray(props) {
   </div>)
 }
 
-function Segments(props) {
+function Segments(props: { segments: any[] }) {
   return props.segments.map(x => Segment(x));
 }
 
-function Segment(props) {
+function Segment(props: { segment: string; marginal?: boolean; loan?: boolean }) {
   // no good way to escape these
   var openBrace  = '';
   var closeBrace = '';
@@ -352,7 +364,7 @@ function Segment(props) {
     openBrace  += '(';
   }
   if (props.loan) {
-    openBrace  += '{'; 
+    openBrace  += '{';
     closeBrace += '}';
   }
   if (props.marginal) {
@@ -362,8 +374,8 @@ function Segment(props) {
   const seg = openBrace + props.segment + closeBrace;
 
   // Adding a space to the Segment el looks like it produces a trailing space after the end of Segments
-  // if you highlight it in a certain way, but that seems to be a browser artifact... 
-  // I rewrote Segments to tell Segment whether it's the last one in the array and leave off the space 
+  // if you highlight it in a certain way, but that seems to be a browser artifact...
+  // I rewrote Segments to tell Segment whether it's the last one in the array and leave off the space
   // if so, and it did the same thing. And I notice now that this happens elsewhere. So this is fine.
 
   return (
@@ -371,11 +383,11 @@ function Segment(props) {
   )
 }
 
-function AllophonicRules(props) {
+function AllophonicRules(props: { allophonic_rules: any[] }) {
   return props.allophonic_rules.map(x => AllophonicRule(x));
 }
 
-function AllophonicRule(props) {
+function AllophonicRule(props: { allophone_id?: string; variation?: boolean; phoneme: string; realization: string; environment?: string }) {
   var arrow = '>';
   if (props.variation) arrow += '~';
   return (
