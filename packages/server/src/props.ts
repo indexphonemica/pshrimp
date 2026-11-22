@@ -1,5 +1,4 @@
 // This could stand to be automated.
-// See also: db_info.ts
 
 // *** If you add any prop_columns here, document it in the client. ***
 

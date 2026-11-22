@@ -2,8 +2,6 @@ import type { QueryNode } from './query';
 import { IS_IPHON } from './env';
 
 const psegmentize = require('./psegmentizer');
-const db_info = require('./db_info'); // we don't use this anymore; delete later (TODO)
-                                      // but we probably should
 
 export class SearchError extends Error {}
 
